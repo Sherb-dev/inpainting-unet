@@ -1,0 +1,345 @@
+$ conda env list
+
+# conda environments:
+#
+# * -> active
+# + -> frozen
+base                     /home/studente/miniconda3
+ControlCom               /home/studente/miniconda3/envs/ControlCom
+IAS                  *   /home/studente/miniconda3/envs/IAS
+Painter                  /home/studente/miniconda3/envs/Painter
+RAD                      /home/studente/miniconda3/envs/RAD
+dinov2                   /home/studente/miniconda3/envs/dinov2
+dreamsim                 /home/studente/miniconda3/envs/dreamsim
+feat_ext                 /home/studente/miniconda3/envs/feat_ext
+flux                     /home/studente/miniconda3/envs/flux
+open_clip                /home/studente/miniconda3/envs/open_clip
+yolo                     /home/studente/miniconda3/envs/yolo
+
+$ python main.py
+=== MERGE E SPLIT DEL DATASET ===
+
+[1/3] Costruzione manifest...
++ [1/2] Processo BAGEL
++ [2/2] Processo flux1-krea
+
+100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 8000/8000 [02:10<00:00, 61.24it/s]
+Cache pronta: 8000 nuove coppie, 0 giУ  presenti.тттттттттттттттттттттттттттттттттт  | 7777/8000 [02:09<00:03, 69.23it/s]
+=== MERGE E SPLIT DEL DATASET ===тттттттттттттттттттттттттттттттттттттттттттттттттт  | 7713/8000 [02:09<00:06, 42.94it/s]
+ 88%|ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт         | 6977/8000 [01:56<00:10, 95.13it/s]
+[1/3] Costruzione manifest...тттттттттттттттттттттттттттттттттттттттттттттт          | 6913/8000 [01:56<00:13, 80.19it/s]
++ [1/1] Processo SenseNovaU1тттттттттттттттттттттттттттттттттттттттттттттт           | 6785/8000 [01:55<00:20, 59.40it/s]
+ 83%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт              | 6593/8000 [01:51<00:17, 82.47it/s]
++ Controllo duplicati...тттттттттттттттттттттттттттттттттттттттттттт                 | 6209/8000 [01:46<00:21, 84.03it/s]
+ 68%|ттттттттттттттттттттттттттттттттттттттттттттттттттттттт                         | 5409/8000 [01:34<00:26, 96.44it/s]
+[2/3] Split dataset...ттттттттттттттттттттттттттттттттттттт                         | 5313/8000 [01:33<00:25, 105.53it/s]
++ Split ratio: Train=0.8 | Val=0.1 | Test=0.1ттттттттттттт                           | 5249/8000 [01:32<00:34, 78.95it/s]
+Verifica leakage: OK.ттттттттттттттттттттттттттттттттттттт                           | 5217/8000 [01:32<00:39, 70.11it/s]
+ATTENZIONE: LA VERIFCA FUNZIONA SOLO SU UN METODO DI INPAITING ATTUALMENTE           | 4609/8000 [01:22<00:42, 79.02it/s]
+ 57%|тттттттттттттттттттттттттттттттттттттттттттттт                                  | 4481/8000 [01:22<01:44, 33.71it/s]
+[3/3] Distribuzione per split:тттттттттттттт                                        | 3809/8000 [01:10<00:40, 104.52it/s]
+source  SenseNovaU1ттттттттттттттттттттттт                                           | 3553/8000 [01:08<02:16, 32.68it/s]
+[UNet_Att_exp_test] Epoch 1/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттт| 267/267 [02:33<00:00,  1.74it/s]^[UNet_Att_exp_test] Epo
+ch 1/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.76it/s]
+[UNet_Att_exp_test] Epoch 1: train_loss=1.5016, val_loss=1.3931 | ES counter=0/14      | 106/267 [01:01<01:32,  1.74it/s]
+Checkpoint salvato (val_loss=1.3931):  40%|тттттттттттттттттт                           | 88/267 [00:51<01:43,  1.74it/s]
+[UNet_Att_exp_test] Epoch 2/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттт| 267/267 [02:59<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 2/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.98it/s]
+[UNet_Att_exp_test] Epoch 2: train_loss=1.3681, val_loss=1.2922 | ES counter=0/14    | 2689/4000 [34:51<14:57,  1.46it/s]
+Checkpoint salvato (val_loss=1.2922)ттттттттттттттттт                                | 2337/4000 [30:56<25:48,  1.07it/s]
+[UNet_Att_exp_test] Epoch 3/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттт| 267/267 [02:59<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 3/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 3: train_loss=1.2865, val_loss=1.2833 | ES counter=0/14    | 1569/4000 [19:37<09:54,  4.09it/s]
+Checkpoint salvato (val_loss=1.2833)т                                                | 1537/4000 [19:33<11:58,  3.43it/s]
+[UNet_Att_exp_test] Epoch 4/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 4/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]^[UNet_Att_exp_test] Epo
+ch 4: train_loss=1.2237, val_loss=1.2493 | ES counter=0/14   | 385/4000 [07:22<1:07:51,  1.13s/it]
+Checkpoint salvato (val_loss=1.2493)
+[UNet_Att_exp_test] Epoch 5/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 5/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.98it/s]
+/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/optim/lr_scheduler.py:240: UserWarning: The epoch parameter in `scheduler.s
+tep()` was not necessary and is being deprecated where possible. Please use `scheduler.step()` to step the scheduler. During the deprecation, if
+epoch is different from None, the closed form is used instead of the new chainable form, where available. Please open an issue if you are unable
+to replicate your use case: https://github.com/pytorch/pytorch/issues/new/choose.
+  warnings.warn(EPOCH_DEPRECATION_WARNING, UserWarning)
+[UNet_Att_exp_test] Epoch 5: train_loss=1.1727, val_loss=1.2786 | ES counter=0/14
+[UNet_Att_exp_test] Epoch 6/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 6/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 6: train_loss=1.1209, val_loss=1.3167 | ES counter=1/14
+[UNet_Att_exp_test] Epoch 7/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 7/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 7: train_loss=1.0739, val_loss=1.1108 | ES counter=2/14
+Checkpoint salvato (val_loss=1.1108)
+[UNet_Att_exp_test] Epoch 8/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 8/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 8: train_loss=1.0306, val_loss=1.1035 | ES counter=0/14
+Checkpoint salvato (val_loss=1.1035)
+[UNet_Att_exp_test] Epoch 11/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 12/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 13/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 14/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 18/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 22/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 23/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 24/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 32/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 35/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 39/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 47/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 53/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 54/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 55/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 64/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 65/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 80/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 80/80 val: 100%|ттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.96it/s]
+[UNet_Att_exp_test] Epoch 80: train_loss=0.3869, val_loss=0.5416 | ES counter=7/14      | 30/267 [00:20<02:41,  1.47it/s]
+[Trainer] History CSV aggiornata e salvata in: /workspace/inpainting-unet-tesi/outputs/checkpoints/UNet_Att_exp_test_history.csvAtt_exp_test] Epo
+ch 79/80 train:   6%|ттт                                                  | 0/267 [00:00<?, ?it/s]
+/workspace/inpainting-unet-tesi/src/trainer.py:215: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default valu
+e), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during u
+npickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default valu
+e for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no lon
+ger be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recom
+mend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub
+for any issues related to this experimental feature.
+  raw_model.load_state_dict(torch.load(best_ckpt, map_location=self.cfg.DEVICE))
+[Trainer] Miglior modello ripristinato da: /workspace/inpainting-unet-tesi/outputs/checkpoints/UNet_Att_exp_test_best.pt
+$ python main.py
+/bin/sh: 5: python: not found
+$ python main.py
+=== MERGE E SPLIT DEL DATASET ===
+
+[1/3] Costruzione manifest...
++ [1/2] Processo BAGEL
++ [2/2] Processo flux1-krea
+
++ Controllo duplicati...
+
+[2/3] Split dataset...
++ Split ratio: Train=0.8 | Val=0.1 | Test=0.1
+Verifica leakage: OK.
+ATTENZIONE: LA VERIFCA FUNZIONA SOLO SU UN METODO DI INPAITING ATTUALMENTE
+100%|ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт|
+ 8000/8000 [01:46<00:00, 75.22it/s]
+Cache pronta: 8000 nuove coppie, 0 giУ  presenti.тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт     |
+ 7649/8000 [01:43<00:03, 91.69it/s]
+=== MERGE E SPLIT DEL DATASET ===ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт          |
+ 7361/8000 [01:40<00:10, 59.55it/s]
+ 89%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт               |
+ 7041/8000 [01:36<00:16, 59.87it/s]
+[1/3] Costruzione manifest...ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт                    |
+ 6785/8000 [01:32<00:15, 77.28it/s]
++ [1/1] Processo SenseNovaU1ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт                         |
+ 6497/8000 [01:29<00:22, 67.19it/s]
+ 78%|ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт                              |
+ 6209/8000 [01:24<00:23, 77.64it/s]
++ Controllo duplicati...ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт                                   |
+ 5889/8000 [01:20<00:25, 83.18it/s]
+ 60%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт                                                      |
+4769/8000 [01:05<00:23, 138.25it/s]
+[2/3] Split dataset...тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт                                                            |
+ 4481/8000 [01:03<01:15, 46.54it/s]
++ Split ratio: Train=0.8 | Val=0.1 | Test=0.1ттттттттттттттттттттттттттттт                                                                      |
+ 3873/8000 [00:56<01:20, 51.21it/s]
+Verifica leakage: OK.тттттттттттттттттттттттттттттттттттттттттттттттт                                                                           |
+ 3617/8000 [00:52<01:01, 71.31it/s]
+ATTENZIONE: LA VERIFCA FUNZIONA SOLO SU UN METODO DI INPAITING ATTUALMENTE                                                                      |
+ 3329/8000 [00:48<00:50, 92.52it/s]
+ 34%|тттттттттттттттттттттттттттттттттттттттттттттттт                                                                                           |
+ 2689/8000 [00:40<01:04, 82.17it/s]
+100%|ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт|
+ 4000/4000 [47:38<00:00,  1.40it/s]
+Cache pronta: 4000 nuove coppie, 0 giУ  presenti.тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт     |
+ 3809/4000 [46:46<01:27,  2.19it/s]
+[UNet_Att_exp_test] Epoch 1/80 train:   0%|
+           | 0/267 [00:00<?, ?it/s]
+Traceback (most recent call last):ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт               |
+ 3521/4000 [44:56<11:06,  1.39s/it]
+  File "/workspace/inpainting-unet-tesi/main.py", line 145, in <module>тттттттттттттттттттттттттттттттттттттттттттттттт                         |
+ 3233/4000 [41:25<13:09,  1.03s/it]
+    start_train(ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт                                   |
+ 2945/4000 [37:41<14:53,  1.18it/s]
+  File "/workspace/inpainting-unet-tesi/main.py", line 105, in start_trainттттттттттттттттттттттттт                                             |
+ 2689/4000 [33:53<09:42,  2.25it/s]
+    Trainer(model=model, cfg=cfg, model_name=model_name).fit(train_loader, val_loader)ттттттттттттт                                             |
+ 2657/4000 [33:53<14:02,  1.59it/s]
+  File "/workspace/inpainting-unet-tesi/src/trainer.py", line 148, in fitтттттттттттттттт                                                       |
+ 2369/4000 [30:35<17:05,  1.59it/s]
+    train_loss = self._run_epoch(тттттттттттттттттттттттттттттттттттттттттттттт                                                                 |
+ 2081/4000 [26:48<15:34,  2.05it/s]
+                 ^^^^^^^^^^^^^^^^тттттттттттттттттттттттттттттттттттт                                                                           |
+ 1793/4000 [23:06<13:23,  2.75it/s]
+  File "/workspace/inpainting-unet-tesi/src/trainer.py", line 90, in _run_epoch                                                                 |
+ 1537/4000 [19:19<09:08,  4.49it/s]
+    seg_logits, cls_logits = self.model(image)ттттттттттттт                                                                                     |
+ 1505/4000 [19:15<10:49,  3.84it/s]
+                             ^^^^^^^^^^^^^^^^^ттт                                                                                               |
+ 1249/4000 [15:40<09:58,  4.60it/s]
+  File "/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl           |
+ 1217/4000 [15:34<10:45,  4.31it/s]
+    return self._call_impl(*args, **kwargs)
+| 865/4000 [11:41<17:01,  3.07it/s]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/inpainting-unet-tesi/src/unet.py", line 137, in forward
+    s1, p1 = self.enc1(x)
+             ^^^^^^^^^^^^
+  File "/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/inpainting-unet-tesi/src/unet.py", line 52, in forward
+    skip = self.conv(x)
+           ^^^^^^^^^^^^
+  File "/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/inpainting-unet-tesi/src/unet.py", line 40, in forward
+    return self.conv(x)
+           ^^^^^^^^^^^^
+  File "/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/nn/modules/container.py", line 250, in forward
+    input = module(input)
+            ^^^^^^^^^^^^^
+  File "/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/nn/modules/conv.py", line 554, in forward
+    return self._conv_forward(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/nn/modules/conv.py", line 549, in _conv_forward
+    return F.conv2d(
+           ^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 384.00 MiB. GPU 0 has a total capacity of 23.56 GiB of which 269.81 MiB is free. Pr
+ocess 1693428 has 21.70 GiB memory in use. Including non-PyTorch memory, this process has 1.15 GiB memory in use. Of the allocated memory 865.96
+MiB is allocated by PyTorch, and 12.04 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORC
+H_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/not
+es/cuda.html#environment-variables)
+$ clear
+
+$ python main.py
+################################
+A######### ATTENZIONE #########
+verificare che la vram sia vuota
+################################
+=== MERGE E SPLIT DEL DATASET ===
+
+[1/3] Costruzione manifest...
++ [1/1] Processo SenseNovaU1
+
++ Controllo duplicati...
+
+[2/3] Split dataset...
++ Split ratio: Train=0.8 | Val=0.1 | Test=0.1
+Verifica leakage: OK.
+ATTENZIONE: LA VERIFCA FUNZIONA SOLO SU UN METODO DI INPAITING ATTUALMENTE
+
+[3/3] Distribuzione per split:
+source  SenseNovaU1
+split
+test            400
+train          3200
+val             400
+
+Proporzioni relative per split:
+source  SenseNovaU1
+split
+test            1.0
+train           1.0
+val             1.0
+[UNet_Att_exp_test] Epoch 1/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [02:33<00:00,  1.74it/s]
+[UNet_Att_exp_test] Epoch 2/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 5/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 5/80 val: 100%|ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.98it/s]
+/home/studente/miniconda3/envs/IAS/lib/python3.11/site-packages/torch/optim/lr_scheduler.py:240: UserWarning: The epoch parameter in `scheduler.s
+tep()` was not necessary and is being deprecated where possible. Please use `scheduler.step()` to step the scheduler. During the deprecation, if
+epoch is different from None, the closed form is used instead of the new chainable form, where available. Please open an issue if you are unable
+to replicate your use case: https://github.com/pytorch/pytorch/issues/new/choose.
+[UNet_Att_exp_test] Epoch 7/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 9/80 train: 100%|ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 9/80 val: 100%|ттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.98it/s]
+[UNet_Att_exp_test] Epoch 9: train_loss=1.0055, val_loss=1.0717 | ES counter=1/14тттт                         | 150/267 [01:41<01:19,  1.48it/s]
+[UNet_Att_exp_test] Epoch 10/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 10/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.98it/s]
+[UNet_Att_exp_test] Epoch 11/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 11/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 11: train_loss=0.9597, val_loss=1.0003 | ES counter=1/14
+[UNet_Att_exp_test] Epoch 12/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 12/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 13/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 13/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 13: train_loss=0.9147, val_loss=0.9012 | ES counter=1/14
+[UNet_Att_exp_test] Epoch 14/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 14/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 15/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 15/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 16/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 16/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 16: train_loss=0.8560, val_loss=0.8770 | ES counter=2/14
+[UNet_Att_exp_test] Epoch 17/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 17/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.98it/s]
+[UNet_Att_exp_test] Epoch 17: train_loss=0.8367, val_loss=0.8539 | ES counter=0/14
+[UNet_Att_exp_test] Epoch 18/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 18/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.98it/s]
+[UNet_Att_exp_test] Epoch 18: train_loss=0.8157, val_loss=0.8325 | ES counter=0/14
+[UNet_Att_exp_test] Epoch 19/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 19/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.98it/s]
+[UNet_Att_exp_test] Epoch 20/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 20/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.98it/s]
+[UNet_Att_exp_test] Epoch 21/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 21/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 22/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 22/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 22: train_loss=0.7701, val_loss=0.8026 | ES counter=3/14
+[UNet_Att_exp_test] Epoch 23/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 23/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 24/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 24/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 24: train_loss=0.7493, val_loss=0.7607 | ES counter=1/14
+[UNet_Att_exp_test] Epoch 25/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 25/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.98it/s]
+[UNet_Att_exp_test] Epoch 26/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 26/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.98it/s]
+[UNet_Att_exp_test] Epoch 27/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 27/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 27: train_loss=0.7116, val_loss=0.7195 | ES counter=2/14
+[UNet_Att_exp_test] Epoch 28/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 28/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 29/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 29/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.98it/s]
+[UNet_Att_exp_test] Epoch 30/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 30/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 31/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 31/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 32/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 32/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 32: train_loss=0.6606, val_loss=0.6848 | ES counter=4/14
+[UNet_Att_exp_test] Epoch 33/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 33/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 34/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 34/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 35/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 35/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 35: train_loss=0.6310, val_loss=0.6765 | ES counter=2/14
+[UNet_Att_exp_test] Epoch 36/80 train: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 267/267 [03:00<00:00,  1.48it/s]
+[UNet_Att_exp_test] Epoch 36/80 val: 100%|тттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттттт| 34/34 [00:05<00:00,  5.97it/s]
+[UNet_Att_exp_test] Epoch 36: train_loss=0.6172, val_loss=0.7625 | ES counter=0/14
+[UNet_Att_exp_test] Epoch 37/80 train:   0%|                                                                            | 0/267 [00:00<?, ?it/s]S
+egmentation fault (core dumped)
+$

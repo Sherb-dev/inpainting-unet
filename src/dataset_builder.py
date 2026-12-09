@@ -1,3 +1,5 @@
+# pyright: reportOptionalSubscript=false
+# pyright: reportPossiblyUnboundVariable=false
 import glob
 import os
 from pathlib import Path
@@ -27,11 +29,8 @@ class DatasetBuilder:
     Richiede un file dataset.csv nella cartella manip con header:
     ["first_level_file", "original_class", "second_level_file", "prompt", "resolution", "dilatation_factor"]
     """
-    def __init__(
-        self,
-        datasets: list[Dataset],
-        cfg: Config,
-    ):
+
+    def __init__(self, datasets: list[Dataset], cfg: Config):
         self._dataset = datasets
         self._cfg = cfg
 
@@ -54,12 +53,48 @@ class DatasetBuilder:
         """Estrae l'id: 0000_bagel.png -> 0000"""
         return os.path.splitext(file_name)[0].split("_")[0]
 
+
+    @staticmethod
+    def _create_fake_dataset(
+        dataset_original_path: str,
+        dilatation_factor: float = 0.03,
+        model_name: str = "hdpainter"
+    ) -> pd.DataFrame:
+
+        header = ["first_level_file", "second_level_file", "dilatation_factor"]
+        valid_extensions = ('.png', '.jpg', '.jpeg')
+        
+        file_list = [
+            f for f in os.listdir(dataset_original_path) 
+            if not f.startswith(".")
+            and f.lower().endswith(valid_extensions)
+            and os.path.isfile(os.path.join(dataset_original_path, f))
+        ]
+        file_list.sort()
+        
+        fake_csv = []
+        for file in file_list:
+            base_name, ext = os.path.splitext(file) 
+            row = {
+                "first_level_file": file,
+                "second_level_file": f"{base_name}_{model_name.upper()}{ext}",
+                "dilatation_factor": dilatation_factor
+            }
+            fake_csv.append(row)
+            
+        # Se file_list è vuota, columns=header garantisce comunque un DataFrame con le colonne giuste
+        return pd.DataFrame(fake_csv, columns=header)
+
+    ################################### IMPORTANTE #############################################
+    # TODO QUESTO è VALIDO SOLO PER UN SINGOLO MEOTODO DI INPAITING, DA MODIFICARE
     def _verify_no_leakage(self, manifest: pd.DataFrame):
         splits_per_id = manifest.groupby("image_id")["split"].nunique()
         leaking = splits_per_id[splits_per_id > 1]
         if len(leaking) > 0:
             raise ValueError(f"Leakage rilevato su {len(leaking)} image_id.")
         print("Verifica leakage: OK.")
+        print("ATTENZIONE: LA VERIFCA FUNZIONA SOLO SU UN METODO DI INPAITING ATTUALMENTE")
+    ############################################################################################
 
     @staticmethod
     def _report_missing(missing: list, name: str):
@@ -68,6 +103,7 @@ class DatasetBuilder:
             for m in missing[:5]:
                 print(f"  - {m}")
             raise FileNotFoundError(f"[{name}] {len(missing)} file mancanti.")
+
 
     def _init_manifest(self) -> pd.DataFrame:
         header = [
@@ -84,9 +120,11 @@ class DatasetBuilder:
         mask_extension: str = "npy",
     ) -> pd.DataFrame:
         dataset_path = os.path.join(dataset_manip_path, "dataset.csv")
-        assert os.path.exists(dataset_path), f"dataset.csv non trovato in: {dataset_manip_path}"
-
-        df = pd.read_csv(dataset_path)
+        if not os.path.exists(dataset_path):
+            f"dataset.csv non trovato in: {dataset_manip_path}, procedo con la generazione di uno dataset fasullo"
+            df = self._create_fake_dataset(dataset_original_path=dataset_original_path)
+        else: 
+            df = pd.read_csv(dataset_path)
         source_name = Path(dataset_original_path).name
 
         rows, missing = [], []

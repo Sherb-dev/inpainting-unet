@@ -18,8 +18,7 @@ class Config:
     FIGURES_DIR = f"{BASE_DIR}/outputs/figures"
 
     # --- Undersampling ----
-    # None per non eseguirlo, il seed di sampling utilizzato è su varie
-    DATASET_SIZE = None
+    DATASET_SIZE = None # None per non eseguirlo, il seed di sampling utilizzato è su varie
 
 
     # --- Split ---
@@ -31,6 +30,7 @@ class Config:
     # --- Preprocessing ---
     IMAGE_SIZE = 256
     CACHE_DIR = f"{BASE_DIR}/dataset/cache_{IMAGE_SIZE}"
+    CACHE_MATCH_MANIP_DIM = False # serve per fare l'upscale delle immagini originali affinche abbiamo le stesse dimensioni di quelle manipolate, richiede più tempo per la generazione della cache
 
 
     # --- Training ---

@@ -7,6 +7,7 @@ import torch
 import torchvision.transforms.functional as TF
 from PIL import Image
 from torch.utils.data import Dataset
+import pandas as pd
 
 
 class JointTransform:
@@ -78,7 +79,7 @@ class JointTransform:
 class InpaintingDataset(Dataset):
     def __init__(
         self,
-        manifest_df,
+        manifest_df: pd.DataFrame,
         split,
         transform: JointTransform,
         cache_dir=None,

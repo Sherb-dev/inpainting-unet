@@ -49,7 +49,7 @@ def seed_worker(worker_id):
 
 
 # Con model intendiamo l'architettura (UNet classica o con attenzione)
-def main(model_name: str, cfg: Config, model: nn.Module, disable_compression_test=False):
+def start_train(model_name: str, cfg: Config, model: nn.Module, disable_compression_test=False):
 
     # ---------- IMPOSTAZIONE DEVICE E MULTI-GPU ----------
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -68,7 +68,7 @@ def main(model_name: str, cfg: Config, model: nn.Module, disable_compression_tes
 
     # ---------- ADDESTRAMENTO ----------
     # trasformiamo le liste in oggetti dataset, ridimensioniamo immagini e maschere e nel caso di train=True facciamo data augmentation
-    train_ds = InpaintingDataset(manifest, "train", JointTransform(cfg.IMAGE_SIZE, train=True, disable_compression_test=True), cache_dir=cfg.CACHE_DIR)
+    train_ds = InpaintingDataset(manifest, "train", JointTransform(cfg.IMAGE_SIZE, train=True, disable_compression_test=disable_compression_test), cache_dir=cfg.CACHE_DIR)
     val_ds = InpaintingDataset(manifest, "val", JointTransform(cfg.IMAGE_SIZE, train=False), cache_dir=cfg.CACHE_DIR)
     test_ds = InpaintingDataset(manifest, "test", JointTransform(cfg.IMAGE_SIZE, train=False), cache_dir=cfg.CACHE_DIR)
 
@@ -107,49 +107,67 @@ def main(model_name: str, cfg: Config, model: nn.Module, disable_compression_tes
 
 if __name__ == "__main__":
 
+
+    print("################################")
+    print("A######### ATTENZIONE #########")
+    print("")
+    print("verificare che la vram sia vuota")
+    print("################################")
+    print("")
+
     BASE_DIR = Config.BASE_DIR
     IMAGE_SIZE = Config.IMAGE_SIZE
 
-    cfg_bagel = Config()
-    cfg_bagel.CACHE_DIR = f"{BASE_DIR}/dataset/cache_bagel_ex1_{IMAGE_SIZE}"
-    cfg_bagel.MANIFEST_OUT = f"{BASE_DIR}/dataset/manifest_split_bagel_ex1.csv"
-    
-    """
-    cfg_flux = Config()
-    cfg_flux.CACHE_DIR = f"{BASE_DIR}/dataset/cache_flux_{IMAGE_SIZE}"
-    cfg_flux.MANIFEST_OUT = f"{BASE_DIR}/dataset/manifest_split_flux.csv"
+    # Config senza downscale
+    cfg = Config()
+    cfg.CACHE_DIR = f"{BASE_DIR}/dataset/cache_UNet_Att_exp_test_{IMAGE_SIZE}"
+    cfg.MANIFEST_OUT = f"{BASE_DIR}/dataset/manifest_UNet_Att_exp_test.csv"
 
-    cfg_sensenova = Config()
-    cfg_sensenova.CACHE_DIR = f"{BASE_DIR}/dataset/cache_sensenova_{IMAGE_SIZE}"
-    cfg_sensenova.MANIFEST_OUT = f"{BASE_DIR}/dataset/manifest_split_sensenova.csv"
-    """
+    # config con downscale
+    cfg_dwn = Config()
+    cfg_dwn.CACHE_DIR = f"{BASE_DIR}/dataset/cache_UNet_Att_exp_dwn_test_{IMAGE_SIZE}"
+    cfg_dwn.MANIFEST_OUT = f"{BASE_DIR}/dataset/manifest_UNet_Att_exp_dwn_test.csv"
+    
     
     bagel = Dataset(
-                    original_images_path="/workspace/Test/BAGEL_Simple",
-                    manip_images_path="/workspace/Datasets/BAGEL_hdpainter",
+                    original_images_path="/workspace/Datasets/BAGEL",
+                    manip_images_path="/workspace/Datasets/BagelHD_compressed",
                     mask_path_list="/workspace/Masks/BAGEL"
     )
-    build_cache(cfg_bagel, [bagel])
+
+    flux = Dataset(
+                    original_images_path="/workspace/Datasets/flux1-krea",
+                    manip_images_path="/workspace/Datasets/Flux1Krea_HD_compressed",
+                    mask_path_list="/workspace/Masks/flux1-krea"
+    )
+
+    sensenova = Dataset(
+                    original_images_path="/workspace/Datasets/SenseNovaU1",
+                    manip_images_path="/workspace/Datasets/SenseNovaU1_HD_compressed",
+                    mask_path_list="/workspace/Masks/SenseNovaU1"
+    )
+
+
+    # Configurazione utilizzata per realizzare la cache del cross dataset
+    cfg_cross = Config()
+    cfg_cross.CACHE_DIR = f"{BASE_DIR}/dataset/cache_UNet_Att_exp_test_cross_{IMAGE_SIZE}"
+    cfg_cross.MANIFEST_OUT = f"{BASE_DIR}/dataset/manifest_UNet_Att_exp_test_cross.csv"
+    # cache cross dataset
+    build_cache(cfg_cross, [sensenova])
     
-    main(
-        model_name="Unet_Att_bagel_exp1",
-        cfg=cfg_bagel,
+    # Cache e training del modello SENZA downscale
+    start_train(
+        model_name="UNet_Att_exp_test",
+        cfg=cfg,
         model=AttentionUNet(),
         disable_compression_test=True,
     )
 
-    """
-    main(
-        model_name="Unet_Att_flux",
-        cfg=cfg_flux,
+    # Cache e training del modello con downscale
+    build_cache(cfg=cfg_dwn, datasets=[bagel, flux], downscale=True) # poi da addestrare con downscale
+    start_train(
+        model_name="UNet_Att_exp_dwn_test",
+        cfg=cfg_dwn,
         model=AttentionUNet(),
         disable_compression_test=True,
     )
-
-    main(
-        model_name="Unet_Att_sensenova",
-        cfg=cfg_sensenova,
-        model=AttentionUNet(),
-        disable_compression_test=True,
-    )
-    """

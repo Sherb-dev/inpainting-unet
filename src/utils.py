@@ -179,8 +179,15 @@ class Utils:
 
     """ model name inteso come il nome usato per i check point"""
     @staticmethod
-    def plot_loss(model_name, cfg, save_file=False):
-        history_csv_path = os.path.join(cfg.CHECKPOINT_DIR, f"{model_name}_history.csv")
+    def plot_loss(model_name, cfg: Config | None, save_file=False, history_csv_path: str | None = None):
+        
+        if history_csv_path:
+            history_csv_path = history_csv_path
+        elif cfg:
+            history_csv_path = os.path.join(cfg.CHECKPOINT_DIR, f"{model_name}_history.csv")
+        else:
+            raise ValueError("Non è stato definito ne un history.csv path ne un file config")
+        
         df = pd.read_csv(history_csv_path)
 
         plt.figure(figsize=(9, 5), dpi=120)
@@ -194,7 +201,7 @@ class Utils:
         plt.legend(frameon=True, fontsize=11)
         plt.tight_layout()
 
-        if save_file:
+        if save_file and cfg:
             save_path = os.path.join(cfg.FIGURES_DIR, f"loss_plot_{model_name}.png")
             plt.savefig(save_path, dpi=300)
             print(f"Grafico salvato in: {save_path}")

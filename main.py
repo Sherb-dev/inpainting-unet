@@ -161,7 +161,7 @@ if __name__ == "__main__":
     )
 
     # Cache e training del modello con downscale
-    build_cache(cfg=cfg_dwn, datasets=[bagel, flux]) # poi da addestrare con downscale
+    build_cache(cfg=cfg_dwn, datasets=[bagel, flux])
     start_train(
         model_name="UNet_Att_exp_dwn_test",
         cfg=cfg_dwn,

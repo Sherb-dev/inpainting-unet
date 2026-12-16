@@ -1,8 +1,6 @@
 # pyright: reportAssignmentType=false
 
-import os
 import random
-import numpy as np
 import torch
 import torchvision.transforms.functional as TF
 from PIL import Image
@@ -82,8 +80,11 @@ class InpaintingDataset(Dataset):
         manifest_df: pd.DataFrame,
         split,
         transform: JointTransform,
-        cache_dir=None,
+        cache_dir: str,
     ):
+        # Legge solo dalla cache creata da build_cache (orig, manip e maschera generata a runtime)
+        if not cache_dir:
+            raise ValueError("InpaintingDataset richiede cache_dir: genera prima la cache con build_cache")
 
         self.rows = manifest_df[manifest_df["split"] == split].reset_index(
             drop=True
@@ -102,40 +103,14 @@ class InpaintingDataset(Dataset):
             idx % 2 == 1
         )  # se è dispari corrisponde a un'immagine manipolata, se è pari a una originale
 
-        if self.cache_dir:  # NUOVO blocco
-            iid = row["image_id"]
-            if is_manipulated:
-                image = Image.open(f"{self.cache_dir}/{iid}_manip.png").convert(
-                    "RGB"
-                )
-                mask = Image.open(f"{self.cache_dir}/{iid}_mask.png").convert(
-                    "L"
-                )
-                label = 1.0
-            else:
-                image = Image.open(f"{self.cache_dir}/{iid}_orig.png").convert(
-                    "RGB"
-                )
-                mask = Image.new("L", image.size, 0)
-                label = 0.0
-        elif is_manipulated:
-            # se è manipolata apre direttamente il file
-            image = Image.open(row["manip_path"]).convert("RGB")
-
-            ext = os.path.splitext(row["mask_path"])[1]
-            # controlla l'estensione della maschera (se è numpy la converte sennò la carica direttamente)
-            if ext == ".npy":
-                mask = Image.fromarray(
-                    (np.load(row["mask_path"]) * 255).astype(np.uint8)
-                ).convert("L")
-            else:
-                mask = Image.open(row["mask_path"]).convert("L")
-
-            label = 1.0  # assegna l'etichetta
+        iid = row["image_id"]
+        if is_manipulated:
+            image = Image.open(f"{self.cache_dir}/{iid}_manip.png").convert("RGB")
+            mask = Image.open(f"{self.cache_dir}/{iid}_mask.png").convert("L")
+            label = 1.0
         else:
-            # se è originale apre l'immagine e crea una maschera completamente nera sul momento
-            image = Image.open(row["orig_path"]).convert("RGB")
-            mask = Image.new("L", image.size, 0)  # maschera nera generata al volo
+            image = Image.open(f"{self.cache_dir}/{iid}_orig.png").convert("RGB")
+            mask = Image.new("L", image.size, 0)  # maschera nera per l'originale
             label = 0.0
 
         image, mask = (

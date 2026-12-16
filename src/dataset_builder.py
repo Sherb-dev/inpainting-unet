@@ -1,6 +1,5 @@
 # pyright: reportOptionalSubscript=false
 # pyright: reportPossiblyUnboundVariable=false
-import glob
 import os
 import re
 from pathlib import Path
@@ -20,34 +19,27 @@ class Dataset:
 
     domain / inpainter: se non indicati si ricavano dal nome delle cartelle con Config.FOLDER_REGEX
     (es. "coco_pristine" -> domain "coco", "coco_flux3" -> inpainter "flux3").
-    id_regex / mask_pattern: se non indicati si usano quelli di Config.
-    mask_path_list: opzionale. Con None (default) le maschere non si cercano su disco e
-    mask_path resta vuoto nel manifest: build_cache le genera a runtime da originale e manipolata.
-    Se indicato, le maschere PNG vengono cercate lì con mask_pattern e devono esistere.
+    id_regex: se non indicata si usa Config.ID_REGEX.
+    Le maschere non fanno parte del Dataset: build_cache le genera a runtime da originale e manipolata.
     """
 
     def __init__(
         self,
         original_images_path: str,
         manip_images_path: str,
-        mask_path_list: Optional[str] = None,
         domain: Optional[str] = None,
         inpainter: Optional[str] = None,
         id_regex: Optional[str] = None,
-        mask_pattern: Optional[str] = None,
     ):
         self.original_images_path = original_images_path
         self.manip_images_path = manip_images_path
-        self.mask_path_list = mask_path_list
         self.domain = domain
         self.inpainter = inpainter
         self.id_regex = id_regex
-        self.mask_pattern = mask_pattern
 
     def __iter__(self):
         yield self.original_images_path
         yield self.manip_images_path
-        yield self.mask_path_list
 
 
 class DatasetBuilder:
@@ -99,34 +91,6 @@ class DatasetBuilder:
         if not m:
             return None
         return m.group("id") if "id" in m.groupdict() else m.group(0)
-
-    def _get_mask_info(
-        self,
-        file_name: str,
-        masks_path: str,
-        mask_pattern: str = "{id}.png",
-        source_id: str = "",
-    ):
-        """
-        Cerca la maschera PNG in masks_path con mask_pattern (glob). Segnaposto disponibili:
-        {stem} nome dell'originale senza estensione, {id} ID sorgente.
-        """
-        base_name = os.path.splitext(file_name)[0]
-        nome = mask_pattern.format(
-            stem=glob.escape(base_name), id=glob.escape(source_id)
-        )
-        pattern_ricerca = os.path.join(glob.escape(masks_path), nome)
-        matches = sorted(glob.glob(pattern_ricerca))
-
-        if not matches:
-            return "", "", ""
-
-        mask_path = matches[0]
-        mask_filename = os.path.basename(mask_path)
-        nome_no_ext = os.path.splitext(mask_filename)[0]
-        mask_class = nome_no_ext.split("_")[-1]
-
-        return mask_filename, mask_class, mask_path
 
     # ------------------------------------------------------------------ coppie senza dataset.csv
 
@@ -195,7 +159,7 @@ class DatasetBuilder:
     def _init_manifest(self) -> pd.DataFrame:
         header = [
             "image_id", "source_id", "domain", "inpainter",
-            "orig_path", "manip_path", "mask_path",
+            "orig_path", "manip_path",
             "category_name", "target_prompt", "source",
         ]
         return pd.DataFrame(columns=header)
@@ -203,8 +167,6 @@ class DatasetBuilder:
     def _pre_build_dataset(self, ds: Dataset) -> pd.DataFrame:
         dataset_original_path = ds.original_images_path
         dataset_manip_path = ds.manip_images_path
-        dataset_masks_path = ds.mask_path_list
-        mask_pattern = ds.mask_pattern or self._cfg_get("MASK_PATTERN", "{id}.png")
         id_regex = re.compile(ds.id_regex or self._cfg_get("ID_REGEX", r"^(?P<id>[^_]+)"))
         domain, inpainter = self._resolve_names(ds)
 
@@ -229,22 +191,12 @@ class DatasetBuilder:
             if sid is None:
                 raise ValueError(f"[{source_name}] la id_regex non trova un ID in '{orig_filename}'")
 
-            mask_path = ""
-            if dataset_masks_path:
-                _, _, mask_path = self._get_mask_info(
-                    file_name=orig_filename,
-                    masks_path=dataset_masks_path,
-                    mask_pattern=mask_pattern,
-                    source_id=sid,
-                )
 
             # Verifica esistenza fisica
             if not manip_path or not os.path.exists(manip_path):
                 missing.append(manip_path or f"Manipolata per {orig_filename}")
             if not os.path.exists(original_path):
                 missing.append(original_path)
-            if dataset_masks_path and (not mask_path or not os.path.exists(mask_path)):
-                missing.append(mask_path or f"Mask for {orig_filename}")
 
             rows.append({
                 "image_id": f"{domain}_{inpainter}_{sid}",
@@ -253,7 +205,6 @@ class DatasetBuilder:
                 "inpainter": inpainter,
                 "orig_path": original_path,
                 "manip_path": manip_path,
-                "mask_path": mask_path,
                 "category_name": r.get("original_class", ""),
                 "target_prompt": r.get("prompt", ""),
                 "source": source_name,

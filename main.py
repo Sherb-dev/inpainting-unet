@@ -131,20 +131,17 @@ if __name__ == "__main__":
     
     bagel = Dataset(
                     original_images_path="/workspace/Datasets/BAGEL",
-                    manip_images_path="/workspace/Datasets/BagelHD_compressed",
-                    mask_path_list="/workspace/Masks/BAGEL"
+                    manip_images_path="/workspace/Datasets/BagelHD_compressed"
     )
 
     flux = Dataset(
                     original_images_path="/workspace/Datasets/flux1-krea",
-                    manip_images_path="/workspace/Datasets/Flux1Krea_HD_compressed",
-                    mask_path_list="/workspace/Masks/flux1-krea"
+                    manip_images_path="/workspace/Datasets/Flux1Krea_HD_compressed"
     )
 
     sensenova = Dataset(
                     original_images_path="/workspace/Datasets/SenseNovaU1",
-                    manip_images_path="/workspace/Datasets/SenseNovaU1_HD_compressed",
-                    mask_path_list="/workspace/Masks/SenseNovaU1"
+                    manip_images_path="/workspace/Datasets/SenseNovaU1_HD_compressed"
     )
 
 
@@ -164,7 +161,7 @@ if __name__ == "__main__":
     )
 
     # Cache e training del modello con downscale
-    build_cache(cfg=cfg_dwn, datasets=[bagel, flux], downscale=True) # poi da addestrare con downscale
+    build_cache(cfg=cfg_dwn, datasets=[bagel, flux])
     start_train(
         model_name="UNet_Att_exp_dwn_test",
         cfg=cfg_dwn,

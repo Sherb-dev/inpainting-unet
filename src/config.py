@@ -49,12 +49,6 @@ class Config:
     # Se la regex non combacia si usa il nome intero della cartella.
     FOLDER_REGEX = r"^(?P<domain>.+)_(?P<inpainter>[^_]+)$"
     IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png")
-    # Usato solo se il Dataset ha mask_path_list (maschere già su disco); di default le maschere
-    # sono generate a runtime da build_cache e il path non serve.
-    # Nome della maschera PNG nella cartella delle maschere (glob). Segnaposto: {id} = ID sorgente,
-    # {stem} = nome dell'originale senza estensione. Default: cache delle maschere generate a
-    # runtime, <id>.png (0001.jpg -> 0001.png).
-    MASK_PATTERN = "{id}.png"
 
 
     # --- Preprocessing ---

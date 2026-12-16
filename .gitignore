@@ -1,9 +1,11 @@
 manifest_split.csv
 .vscode/
+.git-credentials
 altro/
 dataset/
 outputs/
 figures/
 
+esperimenti_downscale.ipynb
 src/__pycache__/
 __pycache__

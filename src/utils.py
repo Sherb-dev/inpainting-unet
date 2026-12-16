@@ -13,6 +13,7 @@ from src.config import Config
 from PIL import Image
 from torch.utils.data import DataLoader
 import torch
+import cv2
 
 
 class Utils:
@@ -1016,6 +1017,117 @@ class Utils:
 
         plt.suptitle("Confronto Inpainting: Originale vs Maschera vs Inpainted", y=1.002, fontsize=12)
         plt.show()
+    
+    @staticmethod
+    def uniform_resize(
+        input_data: Image.Image | np.ndarray,
+        target_size: tuple[int | float, int | float],
+        interpolation: int = cv2.INTER_LINEAR,
+    ) -> Image.Image | np.ndarray:
+        """Utilzzato per ridimensionare le immagini del dataset che superano la risoluzione di 1024 px (lato lungo).
+
+        Nota:
+            L'intero dataset SenseNovaU1 è stato ridimensionato a una risoluzione inferiore
+            (w // 2, h // 2). Prima di eseguire run_dataset_checker, è necessario
+            applicare la stessa pipeline di ridimensionamento anche alle immagini originali
+            (non manipolate).
+        """
+        is_pil = isinstance(input_data, Image.Image)
+
+        if is_pil:
+            img_array = np.array(input_data)
+        elif isinstance(input_data, np.ndarray):
+            img_array = input_data
+        else:
+            raise ValueError("L'input deve essere un'istanza PIL.Image o un numpy.ndarray.")
+
+        transposed = False
+        if (
+            img_array.ndim == 3
+            and img_array.shape[0] in [1, 3, 4]
+            and img_array.shape[2] not in [1, 3, 4]
+        ):
+            img_array = np.transpose(img_array, (1, 2, 0))
+            transposed = True
+
+        target_size_int = (int(round(target_size[0])), int(round(target_size[1])))
+
+        # Resize + copia per rendere l'array contiguo e scrivibile in memoria
+        resized_array = cv2.resize(img_array, target_size_int, interpolation=interpolation)
+        if transposed and resized_array.ndim == 2:
+            resized_array = resized_array[:, :, np.newaxis]
+
+        resized_array = np.ascontiguousarray(resized_array).copy()
+
+        if transposed:
+            resized_array = np.transpose(resized_array, (2, 0, 1))
+
+        if is_pil:
+            return Image.fromarray(resized_array)
+        return resized_array
+
+
+class MaskGenerator:
+    @staticmethod
+    def _load_bgr_image(source: str | Image.Image) -> np.ndarray:
+        if isinstance(source, str):
+            img = cv2.imread(source)
+            if img is None:
+                raise ValueError(f"Impossibile caricare l'immagine dal percorso: {source}")
+            return img
+
+        if isinstance(source, Image.Image):
+            numpy_image = np.array(source.convert("RGB"))
+            return cv2.cvtColor(numpy_image, cv2.COLOR_RGB2BGR)
+
+    @staticmethod
+    def _fill_holes(x: np.ndarray) -> np.ndarray:
+        pad = cv2.copyMakeBorder(x, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
+        cv2.floodFill(pad, None, (0, 0), 255)
+        return x | cv2.bitwise_not(pad[1:-1, 1:-1])
+    
+    @staticmethod
+    def generate_mask(
+        orig_path: str | Image.Image,
+        manip_path: str | Image.Image,
+        cut_off_rumore: int = 30,
+    ) -> np.ndarray:
+        img1 = MaskGenerator._load_bgr_image(orig_path)
+        img2 = MaskGenerator._load_bgr_image(manip_path)
+
+        h1, w1 = img1.shape[:2]
+        h2, w2 = img2.shape[:2]
+
+        # Se originale e manipolata hanno dimensioni diverse (es. SenseNovaU1),
+        # ridimensiona l'originale alle dimensioni della manipolata
+        if (h1, w1) != (h2, w2):
+            img1 = Utils.uniform_resize(input_data=img1, target_size=(w2, h2))
+
+        la = cv2.cvtColor(img1, cv2.COLOR_BGR2LAB).astype(np.float32)
+        lb = cv2.cvtColor(img2, cv2.COLOR_BGR2LAB).astype(np.float32)
+        dL, da, db = cv2.split(la - lb)
+        d = np.sqrt((0.5 * dL) ** 2 + da ** 2 + db ** 2)  # 0.5: peso minore alla luminosità
+        d = np.clip(d, 0, 255).astype(np.uint8)
+
+        _, inpainting_mask = cv2.threshold(d, cut_off_rumore, 255, cv2.THRESH_BINARY)
+
+        struct_elem = lambda s: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (s, s))
+
+        m = cv2.morphologyEx(inpainting_mask, cv2.MORPH_OPEN, struct_elem(3))
+        m = cv2.morphologyEx(m, cv2.MORPH_OPEN, struct_elem(2))
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, struct_elem(30))
+
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+        keep = np.zeros(n, np.uint8)
+        keep[1:][st[1:, cv2.CC_STAT_AREA] >= 300] = 255
+        m = keep[lab]
+
+        m = MaskGenerator._fill_holes(m)
+
+        chiusa = cv2.morphologyEx(m, cv2.MORPH_CLOSE, struct_elem(25))  # sigilla i varchi
+        m = m | MaskGenerator._fill_holes(chiusa)
+
+        return m
 
 
 # Visualizza alcune predizioni sul test set

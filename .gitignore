@@ -7,5 +7,6 @@ outputs/
 figures/
 
 esperimenti_downscale.ipynb
+plots.ipynb
 src/__pycache__/
 __pycache__

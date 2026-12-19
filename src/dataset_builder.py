@@ -81,7 +81,7 @@ class DatasetBuilder:
             m = folder_regex.match(name)
             inpainter = m.group("inpainter") if m and "inpainter" in m.groupdict() else name
 
-        return str(domain), str(inpainter)
+        return str(domain).strip().lower(), str(inpainter).strip().lower()
 
     @staticmethod
     def _extract_id(file_name: str, id_regex: "re.Pattern") -> Optional[str]:
@@ -90,7 +90,8 @@ class DatasetBuilder:
         m = id_regex.match(stem)
         if not m:
             return None
-        return m.group("id") if "id" in m.groupdict() else m.group(0)
+        val = m.group("id") if "id" in m.groupdict() else m.group(0)
+        return val.lower()
 
     # ------------------------------------------------------------------ coppie senza dataset.csv
 
@@ -176,7 +177,7 @@ class DatasetBuilder:
             df = self._create_fake_dataset(dataset_original_path, dataset_manip_path, id_regex)
         else:
             df = pd.read_csv(csv_path)
-        source_name = Path(dataset_original_path).name
+        source_name = Path(dataset_original_path).name.lower()
         print(f"  domain={domain} | inpainter={inpainter}")
 
         rows, missing = [], []
@@ -389,6 +390,10 @@ class DatasetBuilder:
                 f"{dupes.sum()} image_id duplicati: due Dataset hanno lo stesso domain e inpainter. "
                 "Indica domain/inpainter nel Dataset per distinguerli."
             )
+        
+        # verifica che tutto sia in lowercase
+        for c in ("image_id", "source_id", "domain", "inpainter", "source"):
+            assert (manifest[c].astype(str) == manifest[c].astype(str).str.lower()).all(), f"{c} non è in lowercase"
 
         # Undersampling bilanciato opzionale
         if getattr(self._cfg, "DATASET_SIZE", None) is not None:

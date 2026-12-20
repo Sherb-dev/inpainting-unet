@@ -246,6 +246,7 @@ class Evaluator:
                             pred_np, self.cfg.CLOSE_SIZE, self.cfg.MIN_AREA
                         )
 
+
                     m = self._segmentation_metrics(pred_np, gt_np)
                     all_iou.append(m["iou"])
                     all_f1.append(m["f1"])

@@ -14,6 +14,7 @@ from PIL import Image
 from torch.utils.data import DataLoader
 import torch
 import cv2
+import matplotlib.patches as patches
 
 
 class Utils:
@@ -733,10 +734,6 @@ class Utils:
 
         
 
-    ###################################
-    #   ALTRE FUNZIONI DA COMMENTARE  #
-    ###################################
-
     # Definisce la funzione per costruire il percorso completo dell'immagine inpainted a partire dal suo ID
     @staticmethod
     def manipulated_path_for(image_id) -> str:
@@ -860,7 +857,7 @@ class Utils:
 
 
     @staticmethod
-    def plot_esempi_augmentation(manifest_df, transform, n_esempi=10, seed=42):#TODO cambiare il seed
+    def plot_esempi_augmentation(manifest_df, transform, n_esempi=10, seed=Config.SEED):
         """
         Sceglie n_esempi campioni casuali dal manifest e mostra, per ciascuno,
         l'originale (manipolata) affiancata alla versione con data augmentation
@@ -960,7 +957,7 @@ class Utils:
 
     # definisce la funzione per visualizzare il triplo confronto (Originale grezza da disco, Maschera, Inpainted dal dataset)
     @staticmethod
-    def plot_esempi_inpainting(dataset, n_esempi=3, seed=42, ): #TODO cambiare seed
+    def plot_esempi_inpainting(dataset, n_esempi=3,seed=Config.SEED):
         """
         Mostra un confronto affiancato per un numero variabile di esempi (n_esempi):
         - Immagine originale grezza (letta direttamente da disco, senza data augmentation)
@@ -1286,3 +1283,138 @@ class AnalisiPredizioni:
             print(f"[Debug] Plot confidenza/errori salvato in: {out}")
             
         plt.show()
+
+
+    @staticmethod
+    def plot_predizioni_bbox(
+        model,
+        dataset,
+        cfg: Config,
+        n_esempi: int = 6,
+        seed: int = 42,
+        postprocess: bool = False,
+        seg_threshold: float | None = None,
+        show_gt_bbox_on_pred: bool = True,
+        save_file: bool = False,
+        tag: str = "",
+    ):
+        """
+        Per n_esempi immagini del dataset mostra, affiancati:
+          1. originale (non manipolata)
+          2. manipolata (input del modello)
+          3. maschera GT + bbox GT (verde)
+          4. maschera predetta + bbox predetta (rossa)
+             (+ bbox GT tratteggiata di riferimento, se show_gt_bbox_on_pred=True)
+
+        Riproducibilità: il seed controlla SOLO la scelta delle immagini
+        (stesso seed + stesso dataset = stesse immagini). Usa lo stesso seed per
+        confrontare raw e post-processing sugli stessi campioni.
+
+        Returns:
+            lista degli image_id mostrati (utile per citarli nella tesi)
+        """
+        from src.evaluator import Evaluator  # import locale per evitare dipendenze circolari
+
+        thr = seg_threshold if seg_threshold is not None else cfg.SEG_THRESHOLD
+        # rel_area = getattr(cfg, "REL_AREA", 0.15)
+
+        # selezione riproducibile: generatore locale, non tocca lo stato random globale
+        rng = np.random.default_rng(seed)
+        n_righe = len(dataset.rows)
+        n_esempi = min(n_esempi, n_righe)
+        righe_idx = rng.choice(n_righe, size=n_esempi, replace=False)
+
+        # stessi parametri di normalizzazione di JointTransform
+        mean = np.array([0.485, 0.456, 0.406])
+        std = np.array([0.229, 0.224, 0.225])
+
+        def denorm(t):
+            return (t.permute(1, 2, 0).numpy() * std + mean).clip(0, 1)
+
+        def draw_bbox(ax, bbox, color, linestyle="-"):
+            if bbox is None:
+                return
+            y0, y1, x0, x1 = bbox  # estremi inclusivi, come in Evaluator._mask_to_bbox
+            ax.add_patch(patches.Rectangle(
+                (x0 - 0.5, y0 - 0.5), x1 - x0 + 1, y1 - y0 + 1,
+                fill=False, edgecolor=color, linewidth=2, linestyle=linestyle,
+            ))
+
+        model.eval()
+        fig, axes = plt.subplots(n_esempi, 4, figsize=(16, 4 * n_esempi), squeeze=False)
+        image_ids = []
+
+        for i, riga_idx in enumerate(righe_idx):
+            row = dataset.rows.iloc[riga_idx]
+            image_ids.append(row["image_id"])
+
+            # indice pari = originale, dispari = manipolata (vedi InpaintingDataset.__getitem__)
+            orig_img, _, _ = dataset[riga_idx * 2]
+            manip_img, mask, _ = dataset[riga_idx * 2 + 1]
+
+            with torch.no_grad():
+                seg_logits, _ = model(manip_img.unsqueeze(0).to(cfg.DEVICE))
+                prob = torch.sigmoid(seg_logits)[0].cpu().numpy()  # (1, H, W)
+
+            pred = (prob > thr).astype(np.float32)
+            if postprocess:
+                pred = Evaluator._postprocess_mask(pred, cfg.CLOSE_SIZE, cfg.MIN_AREA)
+
+            gt = mask.numpy()  # (1, H, W)
+
+            gt_bbox = Evaluator._mask_to_bbox(gt)
+            pred_bbox = Evaluator._mask_to_bbox(pred)
+
+            seg_m = Evaluator._segmentation_metrics(pred, gt)
+            bb_m = Evaluator._bbox_metrics(pred, gt)
+
+            # --- colonna 1: originale ---
+            axes[i, 0].imshow(denorm(orig_img))
+            axes[i, 0].set_title(f"Originale (id={row['image_id']})", fontsize=9)
+
+            # --- colonna 2: manipolata ---
+            axes[i, 1].imshow(denorm(manip_img))
+            axes[i, 1].set_title("Manipolata", fontsize=9)
+
+            # --- colonna 3: GT + bbox GT ---
+            axes[i, 2].imshow(gt.squeeze(), cmap="gray", vmin=0, vmax=1)
+            draw_bbox(axes[i, 2], gt_bbox, "lime")
+            axes[i, 2].set_title("Ground truth + bbox", fontsize=9)
+
+            # --- colonna 4: predizione + bbox predetta ---
+            axes[i, 3].imshow(pred.squeeze(), cmap="gray", vmin=0, vmax=1)
+            if show_gt_bbox_on_pred:
+                draw_bbox(axes[i, 3], gt_bbox, "lime", linestyle="--")
+            draw_bbox(axes[i, 3], pred_bbox, "red")
+            if pred_bbox is None:
+                axes[i, 3].text(0.5, 0.5, "nessuna predizione", color="red", ha="center",
+                                va="center", transform=axes[i, 3].transAxes)
+            axes[i, 3].set_title(
+                f"Predizione + bbox\nIoU={seg_m['iou']:.2f} | BBox IoU={bb_m['bbox_iou']:.2f}",
+                fontsize=9,
+            )
+
+            for ax in axes[i]:
+                ax.axis("off")
+
+        # legenda unica
+        handles = [
+            patches.Patch(edgecolor="lime", facecolor="none", linewidth=2, label="bbox GT"),
+            patches.Patch(edgecolor="red", facecolor="none", linewidth=2, label="bbox predetta"),
+        ]
+        fig.legend(handles=handles, loc="upper right")
+
+        pp_label = "pp" if postprocess else "raw"
+        titolo = f"{tag} ({pp_label}, soglia={thr:.2f}, seed={seed})".strip()
+        fig.suptitle(titolo, y=1.0, fontsize=12)
+        plt.tight_layout(rect=[0, 0, 1, 0.98])
+
+        if save_file:
+            os.makedirs(cfg.FIGURES_DIR, exist_ok=True)
+            nome = f"predizioni_bbox_{tag + '_' if tag else ''}{pp_label}_seed{seed}.png"
+            out_path = os.path.join(cfg.FIGURES_DIR, nome)
+            plt.savefig(out_path, dpi=150, bbox_inches="tight")
+            print(f"[Utils] Figura salvata in: {out_path}")
+
+        plt.show()
+        return image_ids

@@ -107,6 +107,8 @@ def start_train(model_name: str, cfg: Config, model: nn.Module, disable_compress
 
 if __name__ == "__main__":
 
+    BASE_DIR = Config.BASE_DIR
+    IMAGE_SIZE = Config.IMAGE_SIZE
 
     print("################################")
     print("A######### ATTENZIONE #########")
@@ -115,56 +117,43 @@ if __name__ == "__main__":
     print("################################")
     print("")
 
-    BASE_DIR = Config.BASE_DIR
-    IMAGE_SIZE = Config.IMAGE_SIZE
-
-    # Config senza downscale
+    # EXP RANDOM CROP
     cfg = Config()
-    cfg.CACHE_DIR = f"{BASE_DIR}/dataset/cache_UNet_Att_exp_test_{IMAGE_SIZE}"
-    cfg.MANIFEST_OUT = f"{BASE_DIR}/dataset/manifest_UNet_Att_exp_test.csv"
+    cfg.CACHE_DIR = f"{BASE_DIR}/dataset/cache_UNet_Att_exp_test_crop_{IMAGE_SIZE}"
+    cfg.MANIFEST_OUT = f"{BASE_DIR}/dataset/manifest_UNet_Att_exp_test_crop.csv"
 
-    # config con downscale
-    cfg_dwn = Config()
-    cfg_dwn.CACHE_DIR = f"{BASE_DIR}/dataset/cache_UNet_Att_exp_dwn_test_{IMAGE_SIZE}"
-    cfg_dwn.MANIFEST_OUT = f"{BASE_DIR}/dataset/manifest_UNet_Att_exp_dwn_test.csv"
+    datasets = [
+        Dataset("/workspace/Datasets/BAGEL", "/workspace/Datasets/BAGEL_flux1fill"),
+        Dataset("/workspace/Datasets/BAGEL", "/workspace/Datasets/BAGEL_flux3"),
+        
+        Dataset("/workspace/Datasets/flux1-krea", "/workspace/Datasets/flux1krea_flux1fill"),
+        Dataset("/workspace/Datasets/flux1-krea", "/workspace/Datasets/flux1-krea_flux3"),
+
+        Dataset("/workspace/Datasets/SenseNovaU1", "/workspace/Datasets/SenseNovaU1_flux1fill"),
+        Dataset("/workspace/Datasets/SenseNovaU1", "/workspace/Datasets/SenseNovaU1_flux3"),
+    ]
+
+    build_cache(cfg=cfg, datasets=datasets)
     
-    
-    bagel = Dataset(
-                    original_images_path="/workspace/Datasets/BAGEL",
-                    manip_images_path="/workspace/Datasets/BagelHD_compressed"
-    )
 
-    flux = Dataset(
-                    original_images_path="/workspace/Datasets/flux1-krea",
-                    manip_images_path="/workspace/Datasets/Flux1Krea_HD_compressed"
-    )
-
-    sensenova = Dataset(
-                    original_images_path="/workspace/Datasets/SenseNovaU1",
-                    manip_images_path="/workspace/Datasets/SenseNovaU1_HD_compressed"
-    )
-
-
-    # Configurazione utilizzata per realizzare la cache del cross dataset
-    cfg_cross = Config()
-    cfg_cross.CACHE_DIR = f"{BASE_DIR}/dataset/cache_UNet_Att_exp_test_cross_{IMAGE_SIZE}"
-    cfg_cross.MANIFEST_OUT = f"{BASE_DIR}/dataset/manifest_UNet_Att_exp_test_cross.csv"
-    # cache cross dataset
-    build_cache(cfg_cross, [sensenova])
-    
-    # Cache e training del modello SENZA downscale
     start_train(
-        model_name="UNet_Att_exp_test",
+        model_name="UNet_Att_exp_test_crop",
         cfg=cfg,
         model=AttentionUNet(),
         disable_compression_test=True,
     )
 
-    # Cache e training del modello con downscale
-    build_cache(cfg=cfg_dwn, datasets=[bagel, flux])
-    start_train(
-        model_name="UNet_Att_exp_dwn_test",
-        cfg=cfg_dwn,
-        model=AttentionUNet(),
-        disable_compression_test=True,
-    )
+    exit(0)
+    # CACHE CROSS
+    cfg_cross_coco = Config()
+    cfg_cross_coco.CACHE_DIR = f"{BASE_DIR}/dataset/cache_UNet_Att_exp_test_cross_coco_{IMAGE_SIZE}"
+    cfg_cross_coco.MANIFEST_OUT = f"{BASE_DIR}/dataset/manifest_UNet_Att_exp_test_cross_coco.csv"
+
+    datasets = [
+        Dataset("/workspace/Datasets/coco_2000", "/workspace/Datasets/coco_2000_flux3")
+    ]
+
+    build_cache(cfg=cfg_cross_coco, datasets=datasets)
+
+    exit(0)
+

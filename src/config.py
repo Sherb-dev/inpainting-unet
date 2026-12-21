@@ -82,6 +82,17 @@ class Config:
     MIN_AREA = 200
     # # # # # # # # # # # # # # 
 
+    # --- Test Random Crop --- 
+        # --- Random crop (solo train, a risoluzione nativa, prima del resize) ---
+    CROP_TRAIN = True
+    CROP_MIN_FRAC = 0.10    # frazione minima di pixel manipolati sull'area del crop
+    CROP_TRAIN = True
+    CROP_MIN_SIDE = 400     # media geometrica sqrt(w*h)
+    CROP_MAX_SIDE = 640
+    CROP_FLOOR_SIDE = 400    # lato minimo assoluto (per ciascun asse) nel fallback
+    CROP_AR_MIN = 9 / 16    # w/h minimo
+    CROP_AR_MAX = 16 / 9    # w/h massimo
+
 
     # --- Varie ---
     SEED = 42 # Influenza tutto ciò che ha bisogno di un seed

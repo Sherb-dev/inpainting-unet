@@ -46,7 +46,7 @@ class Utils:
         SCALAR_KEYS = ("mean_iou", "mean_f1", "mean_precision",
                        "mean_recall", "mean_bbox_iou", "mean_bbox_f1",
                        "mean_bbox_precision", "mean_bbox_recall",
-                       "accuracy", "roc_auc")
+                       "accuracy", "roc_auc", "mean_fp_frac")
 
         row = {"model": model_name, "threshold": threshold}
         row.update({k: results[k] for k in SCALAR_KEYS if k in results})
@@ -921,7 +921,7 @@ class Utils:
             riga_hist = riga_img + 1
 
             # calcola l'indice del dataset corrispondente (forzando un numero dispari per selezionare la variante "manipolata")
-            idx_dataset = riga_idx * 2 + 1  # forza il caso "manipolata"
+            idx_dataset = riga_idx  # forza il caso "manipolata"
 
             # estrae la riga dal DataFrame associata all'indice casuale generato
             row = dataset.rows.iloc[riga_idx]
@@ -988,7 +988,7 @@ class Utils:
 
             img_orig = Image.open(row["orig_path"]).convert("RGB")
 
-            idx_manip = riga_idx * 2 + 1 # calcola l'indice dispari per caricare la versione manipolata
+            idx_manip = riga_idx # calcola l'indice dispari per caricare la versione manipolata
             img_manip_tensor, mask_tensor, _ = dataset[idx_manip]
 
             # converte il tensore PyTorch dell'immagine manipolata (C, H, W) in array .npy (H, W, C) e denormalizza
@@ -1134,7 +1134,7 @@ class AnalisiPredizioni:
         # Estrae i due modelli e i loro nomi dalla lista passata
 
         print("La funzione compare_and_debug_errors non inposta automaticamente i modelli in modalità eval(), assicurarsi che siano in modelità valutazione prima di passarli alla funzione")
-        c = str(input()).lower
+        c = str(input()).lower()
         if c != "y":
             exit(0)
 
@@ -1348,9 +1348,8 @@ class AnalisiPredizioni:
             row = dataset.rows.iloc[riga_idx]
             image_ids.append(row["image_id"])
 
-            # indice pari = originale, dispari = manipolata (vedi InpaintingDataset.__getitem__)
-            orig_img, _, _ = dataset[riga_idx * 2]
-            manip_img, mask, _ = dataset[riga_idx * 2 + 1]
+            orig_img, _, _ = dataset[dataset.orig_index(riga_idx)]
+            manip_img, mask, _ = dataset[riga_idx]
 
             with torch.no_grad():
                 seg_logits, _ = model(manip_img.unsqueeze(0).to(cfg.DEVICE))

@@ -12,6 +12,15 @@ from src.config import Config
 
 SPLITS = ("train", "val", "test")
 
+def photo_id(domain: str, sid: str):
+    n = int(sid)
+    if domain in ("coco", "flickr") and not 2000 <= n < 4000:
+        raise ValueError(f"ID {sid} inatteso per {domain}")
+    if domain == "flickr":
+        n -= 2000  # flickr 2000 -> scena 0
+    origin = "flickr" if n < 2000 else "coco"
+    return origin, f"{n:04d}"
+
 
 class Dataset:
     """
@@ -199,9 +208,12 @@ class DatasetBuilder:
             if not os.path.exists(original_path):
                 missing.append(original_path)
 
+            origin, source_id = photo_id(domain, sid)
+
             rows.append({
                 "image_id": f"{domain}_{inpainter}_{sid}",
-                "source_id": f"{domain}_{sid}",
+                "source_id": source_id,   # prima: f"{domain}_{sid}"
+                "origin": origin,
                 "domain": domain,
                 "inpainter": inpainter,
                 "orig_path": original_path,

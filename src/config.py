@@ -33,12 +33,12 @@ class Config:
     #   path esistente   -> split letto dal file e riusato (stesso split per ogni manifest)
     #   None             -> split calcolato al volo (deterministico, ma dipende dall'insieme di ID
     #                       del manifest: manifest con ID diversi possono dare split diversi)
-    SPLIT_FILE = f"{BASE_DIR}/dataset/splits.csv"
+    SPLIT_FILE = f"{BASE_DIR}/dataset/splits_foto.csv"
     SPLIT_ID_COL = "source_id"   # nome della colonna con l'ID nel file di split
     SPLIT_COL = "split"          # nome della colonna con train/val/test nel file di split
     SPLIT_ALLOW_NEW_IDS = True   # ID assenti dal file: True = splittati e aggiunti al file
-                                 # (gli ID già presenti non cambiano mai split), False = errore
-    STRATIFY_COL = "domain"      # colonna del manifest per lo split stratificato (None = nessuna)
+                                # (gli ID già presenti non cambiano mai split), False = errore
+    STRATIFY_COL = "origin"      # colonna del manifest per lo split stratificato (None = nessuna)
 
     # --- Struttura del dataset (tutto sovrascrivibile per singolo Dataset) ---
     # Regex applicata al nome del file originale (senza estensione): il gruppo "id" è l'ID sorgente.

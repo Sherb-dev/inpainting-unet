@@ -9,7 +9,6 @@ import pandas as pd
 
 
 class JointTransform:
-
     def __init__(self, size, train=True, disable_compression_test: bool = False):
         self.size = size
         self.train = train
@@ -92,16 +91,16 @@ class InpaintingDataset(Dataset):
         self.transform = transform
         self.cache_dir = cache_dir
 
+        orig_idx = self.rows.drop_duplicates("orig_path").index
+        self.samples = [(i, True) for i in range(len(self.rows))] + [(i, False) for i in orig_idx]
+
     def __len__(self):
-        return (
-            len(self.rows) * 2
-        )  # perchè per ogni immagine abbiamo sia la versione originale che quella manipolata
+        return len(self.samples)
 
     def __getitem__(self, idx):
-        row = self.rows.iloc[idx // 2]  # recuperiamo l'indice
-        is_manipulated = (
-            idx % 2 == 1
-        )  # se è dispari corrisponde a un'immagine manipolata, se è pari a una originale
+        i, is_manipulated = self.samples[idx]
+        row = self.rows.iloc[i]
+        # da iid = row["image_id"] in poi resta tutto uguale
 
         iid = row["image_id"]
         if is_manipulated:
@@ -117,3 +116,8 @@ class InpaintingDataset(Dataset):
             self.transform(image, mask)
         )  # passa l'immagine per il preprocessing e eventuale data augmentation
         return image, mask, torch.tensor(label, dtype=torch.float32)
+
+    def orig_index(self, riga: int) -> int:
+        path = self.rows.iloc[riga]["orig_path"]
+        j = self.rows.index[self.rows["orig_path"] == path][0]
+        return self.samples.index((j, False))

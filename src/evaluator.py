@@ -169,11 +169,12 @@ class Evaluator:
         return best_threshold, best_score
  
    
-    def evaluate(self, test_loader: DataLoader, postprocess:bool=False) -> dict:
+    def evaluate(self, test_loader: DataLoader) -> dict:
         all_iou, all_f1, all_prec, all_rec = [], [], [], []
         all_bbox_iou, all_bbox_f1, all_bbox_prec, all_bbox_rec = [], [], [], []
         all_bbox_iou, all_bbox_f1, all_bbox_prec, all_bbox_rec = [], [], [], []
         all_labels, all_scores = [], []
+        all_fp = []
  
         for image, mask, label in test_loader:
             prob_mask, binary_mask, cls_score = self.predict(image)
@@ -194,6 +195,8 @@ class Evaluator:
                     all_bbox_f1.append(bb["bbox_f1"])
                     all_bbox_prec.append(bb["bbox_precision"])
                     all_bbox_rec.append(bb["bbox_recall"])
+                else:  # originale: frazione di pixel segnalati per errore
+                    all_fp.append(float(binary_mask[i].mean()))
  
             all_labels.extend(label.numpy().tolist())
             all_scores.extend(cls_score.cpu().numpy().tolist())
@@ -210,6 +213,7 @@ class Evaluator:
             "mean_f1": float(np.mean(all_f1)),
             "mean_precision": float(np.mean(all_prec)),
             "mean_recall": float(np.mean(all_rec)),
+            "mean_fp_frac": float(np.mean(all_fp)),
  
             # Metriche a livello di bounding box (sul rettangolo che racchiude la regione)
             "mean_bbox_iou": float(np.mean(all_bbox_iou)),
@@ -232,6 +236,7 @@ class Evaluator:
         all_iou, all_f1, all_prec, all_rec = [], [], [], []
         all_bbox_iou, all_bbox_f1, all_bbox_prec, all_bbox_rec = [], [], [], []
         all_labels, all_scores = [], []
+        all_fp = []
 
         for image, mask, label in test_loader:
             prob_mask, binary_mask, cls_score = self.predict(image)
@@ -258,6 +263,11 @@ class Evaluator:
                     all_bbox_f1.append(bb["bbox_f1"])
                     all_bbox_prec.append(bb["bbox_precision"])
                     all_bbox_rec.append(bb["bbox_recall"])
+                else:
+                    pred_np = binary_mask[i].cpu().numpy()
+                    if postprocess:
+                        pred_np = self._postprocess_mask(pred_np, self.cfg.CLOSE_SIZE, self.cfg.MIN_AREA)
+                    all_fp.append(float(pred_np.mean()))
 
             all_labels.extend(label.numpy().tolist())
             all_scores.extend(cls_score.cpu().numpy().tolist())
@@ -273,6 +283,7 @@ class Evaluator:
             "mean_f1": float(np.mean(all_f1)),
             "mean_precision": float(np.mean(all_prec)),
             "mean_recall": float(np.mean(all_rec)),
+            "mean_fp_frac": float(np.mean(all_fp)),
             "mean_bbox_iou": float(np.mean(all_bbox_iou)),
             "mean_bbox_f1": float(np.mean(all_bbox_f1)),
             "mean_bbox_precision": float(np.mean(all_bbox_prec)),

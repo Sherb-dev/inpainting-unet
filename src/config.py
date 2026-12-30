@@ -20,7 +20,6 @@ class Config:
     # --- Undersampling ----
     DATASET_SIZE = None # None per non eseguirlo, il seed di sampling utilizzato è su varie
 
-
     # --- Split ---
     TRAIN_FRAC = 0.80
     VAL_FRAC = 0.10
@@ -50,19 +49,18 @@ class Config:
     FOLDER_REGEX = r"^(?P<domain>.+)_(?P<inpainter>[^_]+)$"
     IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png")
 
-
     # --- Preprocessing ---
-    IMAGE_SIZE = 256
+    IMAGE_SIZE = 384
     CACHE_DIR = f"{BASE_DIR}/dataset/cache_{IMAGE_SIZE}"
     CACHE_MATCH_MANIP_DIM = False # serve per fare l'upscale delle immagini originali affinche abbiamo le stesse dimensioni di quelle manipolate, richiede più tempo per la generazione della cache
 
-
     # --- Training ---
-    BATCH_SIZE = 48
-    EPOCHS = 80            # era 60
+    BATCH_SIZE = 24
+    EPOCHS = 140            # era 60
     LR = 1e-4
     BASE_CHANNELS = 64
     NUM_WORKERS = 1        # era 0 (con due processi in parallelo, controlla nproc)
+    ACCUM_STEPS = 2
     WARMUP_EPOCHS = 5
     USE_AMP = True         
     
@@ -83,13 +81,12 @@ class Config:
     # # # # # # # # # # # # # # 
 
     # --- Test Random Crop --- 
-        # --- Random crop (solo train, a risoluzione nativa, prima del resize) ---
-    CROP_TRAIN = True
+    # --- Random crop (solo train, a risoluzione nativa, prima del resize) ---
+    CROP_TRAIN = False
     CROP_MIN_FRAC = 0.10    # frazione minima di pixel manipolati sull'area del crop
-    CROP_TRAIN = True
-    CROP_MIN_SIDE = 400     # media geometrica sqrt(w*h)
-    CROP_MAX_SIDE = 640
-    CROP_FLOOR_SIDE = 400    # lato minimo assoluto (per ciascun asse) nel fallback
+    CROP_MIN_SIDE = 420     # media geometrica sqrt(w*h)
+    CROP_MAX_SIDE = 1024
+    CROP_FLOOR_SIDE = 420    # lato minimo assoluto (per ciascun asse) nel fallback
     CROP_AR_MIN = 9 / 16    # w/h minimo
     CROP_AR_MAX = 16 / 9    # w/h massimo
 

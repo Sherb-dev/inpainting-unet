@@ -16,6 +16,7 @@ class JointTransform:
         self.disable_compression_test = disable_compression_test
 
     def __call__(self, image: Image.Image, mask: Image.Image):
+        """
         # 1. Resize iniziale
         image = TF.resize(
             image,
@@ -26,7 +27,7 @@ class JointTransform:
             mask,
             (self.size, self.size),
             interpolation=TF.InterpolationMode.NEAREST,
-        )
+        )"""
 
         if self.train:
             # Flips geometrici sicuri (non introducono bordi neri)

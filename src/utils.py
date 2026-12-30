@@ -15,6 +15,7 @@ from torch.utils.data import DataLoader
 import torch
 import cv2
 import matplotlib.patches as patches
+import io
 
 
 class Utils:
@@ -181,7 +182,7 @@ class Utils:
 
     """ model name inteso come il nome usato per i check point"""
     @staticmethod
-    def plot_loss(model_name, cfg: Config | None, save_file=False, history_csv_path: str | None = None):
+    def plot_loss(model_name, cfg: Config | None, save_file=False, history_csv_path: str | None = None) -> io.BytesIO:
         
         if history_csv_path:
             history_csv_path = history_csv_path
@@ -192,7 +193,7 @@ class Utils:
         
         df = pd.read_csv(history_csv_path)
 
-        plt.figure(figsize=(9, 5), dpi=120)
+        fig = plt.figure(figsize=(9, 5), dpi=120)
         plt.plot(df["epoch"], df["train_loss"], label="Train Loss", color="#1f77b4", linewidth=2)
         plt.plot(df["epoch"], df["val_loss"], label="Val Loss", color="#ff7f0e", linewidth=2, linestyle="--")
 
@@ -207,8 +208,15 @@ class Utils:
             save_path = os.path.join(cfg.FIGURES_DIR, f"loss_plot_{model_name}.png")
             plt.savefig(save_path, dpi=300)
             print(f"Grafico salvato in: {save_path}")
+        
 
+        buf = io.BytesIO()
+        plt.savefig(buf, format="png", dpi=150, bbox_inches="tight")
+        buf.seek(0)
         plt.show()
+        plt.close(fig)
+        
+        return buf
 
     #########################
     # UTILS ANALISI DATASET #
@@ -1064,7 +1072,14 @@ class Utils:
         return resized_array
 
 
+# Sostituisce la classe MaskGenerator in src/utils.py
+# (usa gli import e la classe Utils già presenti in quel file)
+
+# VERSIONE MODIFICATA DA CLAUDE
 class MaskGenerator:
+    # Lato lungo di riferimento: kernel e area minima sono espressi in px a questa risoluzione
+    LATO_RIFERIMENTO = 1024
+
     @staticmethod
     def _load_bgr_image(source: str | Image.Image) -> np.ndarray:
         if isinstance(source, str):
@@ -1077,12 +1092,14 @@ class MaskGenerator:
             numpy_image = np.array(source.convert("RGB"))
             return cv2.cvtColor(numpy_image, cv2.COLOR_RGB2BGR)
 
+        raise TypeError(f"Tipo di input non supportato: {type(source)}")
+
     @staticmethod
     def _fill_holes(x: np.ndarray) -> np.ndarray:
         pad = cv2.copyMakeBorder(x, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
         cv2.floodFill(pad, None, (0, 0), 255)
         return x | cv2.bitwise_not(pad[1:-1, 1:-1])
-    
+
     @staticmethod
     def generate_mask(
         orig_path: str | Image.Image,
@@ -1108,7 +1125,15 @@ class MaskGenerator:
 
         _, inpainting_mask = cv2.threshold(d, cut_off_rumore, 255, cv2.THRESH_BINARY)
 
-        struct_elem = lambda s: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (s, s))
+        # Parametri spaziali proporzionali alla risoluzione su cui si lavora
+        # (la maschera viene ridimensionata a IMAGE_SIZE solo dopo, in build_cache)
+        scale = max(h2, w2) / MaskGenerator.LATO_RIFERIMENTO
+
+        def struct_elem(px_rif: int) -> np.ndarray:
+            k = max(1, int(round(px_rif * scale)))
+            return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+
+        area_minima = max(1, int(round(300 * scale ** 2)))  # l'area scala col quadrato
 
         m = cv2.morphologyEx(inpainting_mask, cv2.MORPH_OPEN, struct_elem(3))
         m = cv2.morphologyEx(m, cv2.MORPH_OPEN, struct_elem(2))
@@ -1116,7 +1141,7 @@ class MaskGenerator:
 
         n, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
         keep = np.zeros(n, np.uint8)
-        keep[1:][st[1:, cv2.CC_STAT_AREA] >= 300] = 255
+        keep[1:][st[1:, cv2.CC_STAT_AREA] >= area_minima] = 255
         m = keep[lab]
 
         m = MaskGenerator._fill_holes(m)

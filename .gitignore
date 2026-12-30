@@ -1,6 +1,7 @@
 manifest_split.csv
 .vscode/
 .git-credentials
+.env
 altro/
 dataset/
 outputs/

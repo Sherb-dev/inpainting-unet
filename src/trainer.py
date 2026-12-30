@@ -13,10 +13,11 @@ from sklearn.metrics import accuracy_score, roc_curve, auc
 from sklearn.model_selection import train_test_split
 from torch.utils.data import DataLoader
 from tqdm import tqdm
-import matplotlib.pyplot as plt
 
 from src.loss import *
 from src.config import Config
+
+from src.discord_webhook import DiscordWebhook
 
 # implementiamo a mano l'early stopping perche non esiste nativamente come in keras
 # fermiamo il training se la loss in validazione non migliora per n epoche
@@ -40,7 +41,7 @@ class EarlyStopping:
 
 
 class Trainer:
-    def __init__(self, model, cfg, model_name):
+    def __init__(self, model, cfg: Config, model_name: str, discord_webhook: DiscordWebhook | None=None):
         self.model = model.to(cfg.DEVICE)
         self.cfg = cfg
         self.model_name = model_name
@@ -72,29 +73,33 @@ class Trainer:
         self.history = {"train_loss": [], "val_loss": []}
         self.best_val_loss = float("inf")
 
+        self.discord_webhook = discord_webhook
+
     def _run_epoch(self, loader: DataLoader, train, desc):        
         self.model.train() if train else self.model.eval() # modalita
         total_loss = 0.0
 
-        context = torch.enable_grad() if train else torch.no_grad() # aggiorniamo i pesi (gradienti attivi) solo se train=True
-        with context:
-            for image, mask, label in tqdm(loader, desc=desc, mininterval=10.0):
+        accum = self.cfg.ACCUM_STEPS
+        if train:
+            self.optimizer.zero_grad(set_to_none=True)
+
+        with torch.set_grad_enabled(train):
+            for step, (image, mask, label) in enumerate(tqdm(loader, desc=desc, mininterval=10.0)):
                 image = image.to(self.cfg.DEVICE, non_blocking=True)
                 mask  = mask.to(self.cfg.DEVICE, non_blocking=True)
                 label = label.to(self.cfg.DEVICE, non_blocking=True)
 
-                if train:
-                    self.optimizer.zero_grad(set_to_none=True)
-
                 with torch.autocast("cuda", dtype=torch.float16, enabled=self.use_amp):
                     seg_logits, cls_logits = self.model(image)
-                # loss in float32: Dice e BCE sono sensibili alla precisione
                 loss = combined_loss(seg_logits.float(), mask, cls_logits.float(), label)
 
                 if train:
-                    self.scaler.scale(loss).backward()
-                    self.scaler.step(self.optimizer)
-                    self.scaler.update()
+                    group = min(accum, len(loader) - (step - step % accum))
+                    self.scaler.scale(loss / group).backward()
+                    if (step + 1) % accum == 0 or step + 1 == len(loader):
+                        self.scaler.step(self.optimizer)
+                        self.scaler.update()
+                        self.optimizer.zero_grad(set_to_none=True)
 
                 total_loss += loss.item() * image.size(0)
 
@@ -195,11 +200,10 @@ class Trainer:
 
                 # early stopping
                 if should_stop:
-                    print(
-                        f"\n[Early Stopping] Nessun miglioramento per "
-                        f"{self.early_stopping.patience} epoche. "
-                        f"Training fermato all'epoca {epoch+1}."
-                    )
+                    msg = f"\n[Early Stopping] Nessun miglioramento per {self.early_stopping.patience} epoche.\nTraining fermato all'epoca {epoch+1}."
+                    if self.discord_webhook:
+                        self.discord_webhook.send_success(msg)
+                    print(msg)
                     break
 
         finally:
@@ -213,6 +217,9 @@ class Trainer:
         if os.path.exists(best_ckpt):
             raw_model = self.model.module if isinstance(self.model, nn.DataParallel) else self.model
             raw_model.load_state_dict(torch.load(best_ckpt, map_location=self.cfg.DEVICE))
-            print(f"[Trainer] Miglior modello ripristinato da: {best_ckpt}")
+            msg = f"[Trainer] Miglior modello ripristinato da: {best_ckpt}"
+            if self.discord_webhook:
+                self.discord_webhook.send_success(msg)
+            print(msg)
 
         return self.history

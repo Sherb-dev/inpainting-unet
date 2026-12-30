@@ -122,7 +122,6 @@ def _process(row, cfg: Config):
     return 1, crop_ok
 
 
-
 def build_cache(cfg: Config, datasets: list[Dataset]):
     _process_with_cfg = partial(_process, cfg=cfg)
 

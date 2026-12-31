@@ -176,13 +176,13 @@ if __name__ == "__main__":
 
     check_vram_occupied()
 
-    exp_name = "p_UNet_Att_exp_opt_btsz_24_img_sz_348"
+    # ESEMPIO di utilizzo ma puoi organizzartela come vuoi
+    exp_name = ""
 
     cfg = Config()
     set_seed(cfg.SEED) 
     cfg.CROP_TRAIN = False
-   # cfg.CACHE_DIR = f"{Config.BASE_DIR}/dataset/cache_{exp_name}_{Config.IMAGE_SIZE}"
-    cfg.CACHE_DIR = f"dataset/cache_bg_fk_sn_flux3_flux1fill_synt_{cfg.IMAGE_SIZE}"
+    cfg.CACHE_DIR = f"{Config.BASE_DIR}/dataset/cache_{exp_name}_{Config.IMAGE_SIZE}"
     cfg.MANIFEST_OUT = f"{Config.BASE_DIR}/dataset/manifest_{exp_name}.csv"
 
 
@@ -203,27 +203,6 @@ if __name__ == "__main__":
         model_name=exp_name,
         cfg=cfg,
         model=AttentionUNet(),
-        disable_compression_test=True,
-        resume=True
+        disable_compression_test=True
     )
 
-
-    # buf = Utils.plot_loss(model_name=exp_name, cfg=cfg)
-    # dwh = DiscordWebhook()
-    # dwh.send_image(e="Loss", img_buf=buf)
-    
-
-    exit(0)
-    # CACHE CROSS
-    cfg_cross_coco = Config()
-    cfg_cross_coco.CROP_TRAIN = True
-    cfg_cross_coco.CACHE_DIR = f"{BASE_DIR}/dataset/cache_cross_coco_crop_{IMAGE_SIZE}"
-    cfg_cross_coco.MANIFEST_OUT = f"{BASE_DIR}/dataset/manifest_cross_coco_crop.csv"
-
-    datasets = [
-        Dataset("/workspace/Datasets/coco_2000", "/workspace/Datasets/coco_2000_flux3")
-    ]
-
-    build_cache(cfg=cfg_cross_coco, datasets=datasets)
-
-    exit(0)

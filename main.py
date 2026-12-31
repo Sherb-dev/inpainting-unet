@@ -181,6 +181,7 @@ if __name__ == "__main__":
 
     cfg = Config()
     set_seed(cfg.SEED) 
+    cfg.SCENE_SPLIT = True   # True: Alessio (scene condivise). False: Giulia (solo reali)
     cfg.CROP_TRAIN = False
     cfg.CACHE_DIR = f"{Config.BASE_DIR}/dataset/cache_{exp_name}_{Config.IMAGE_SIZE}"
     cfg.MANIFEST_OUT = f"{Config.BASE_DIR}/dataset/manifest_{exp_name}.csv"

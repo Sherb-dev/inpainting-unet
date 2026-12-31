@@ -208,7 +208,10 @@ class DatasetBuilder:
             if not os.path.exists(original_path):
                 missing.append(original_path)
 
-            origin, source_id = photo_id(domain, sid)
+            if self._cfg_get("SCENE_SPLIT", True):
+                origin, source_id = photo_id(domain, sid)
+            else:
+                origin, source_id = domain, f"{domain}_{sid}"
 
             rows.append({
                 "image_id": f"{domain}_{inpainter}_{sid}",

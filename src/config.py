@@ -33,7 +33,8 @@ class Config:
     #   path esistente   -> split letto dal file e riusato (stesso split per ogni manifest)
     #   None             -> split calcolato al volo (deterministico, ma dipende dall'insieme di ID
     #                       del manifest: manifest con ID diversi possono dare split diversi)
-    SPLIT_FILE = f"{BASE_DIR}/dataset/splits_foto.csv"
+    SCENE_SPLIT = True   # True: Alessio (scene condivise). False: Giulia (solo reali)
+    SPLIT_FILE = f"{BASE_DIR}/dataset/{'splits_foto' if SCENE_SPLIT else 'splits'}.csv"
     SPLIT_ID_COL = "source_id"   # nome della colonna con l'ID nel file di split
     SPLIT_COL = "split"          # nome della colonna con train/val/test nel file di split
     SPLIT_ALLOW_NEW_IDS = True   # ID assenti dal file: True = splittati e aggiunti al file
